@@ -19,12 +19,6 @@ export default function JobListPage() {
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
             <h1 className="text-xl font-bold text-blue-700">JobPortal</h1>
 
-            <nav className="hidden md:flex gap-6 text-sm font-medium text-gray-700">
-                <a href="#" className="hover:text-blue-700">Jobs</a>
-                <a href="#" className="hover:text-blue-700">Companies</a>
-                <a href="#" className="hover:text-blue-700">My Applications</a>
-            </nav>
-
             <div className="flex items-center gap-4">
                 <span className="text-sm text-gray-600">Hello, {username}</span>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-sm font-semibold text-white">

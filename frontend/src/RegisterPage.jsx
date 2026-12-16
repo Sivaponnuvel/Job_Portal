@@ -1,43 +1,64 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useActionState } from 'react'
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 async function registerAction(_, formData) {
-    const json = Object.fromEntries(formData);
+    try {
+        const json = Object.fromEntries(formData);
 
-    const res = await fetch("http://127.0.0.1:8000/register", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(json)
-    });
-    const data = await res.json();
-    return data.message || "Registration Failed"
+        const res = await fetch("http://127.0.0.1:8000/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(json)
+        });
+        const data = await res.json();
+
+        if (!res.ok){
+            return {
+                success: false,
+                message: data.message || "Registration Failed"
+            };
+        }
+
+        return {
+            success: true,
+            message: data.message || "Registration Successful"
+        };
+    }
+    catch (error){
+        return {
+            success: false,
+            message: "Something went wrong. Please try again."
+        };
+    }
 }
 
 export default function RegisterPage() {
 
-    const [message, formAction, isPending] = useActionState(registerAction, "", {
-        withPending: true
+    const navigate = useNavigate();
+
+    const [result, formAction, isPending] = useActionState(registerAction,{
+        success: false, message: ""
     })
+
+    useEffect(() => {
+        if (result.success) {
+            alert(result.message);
+            navigate("/login")
+        }
+    }, [result, navigate]);
 
   return (
     <div>
         <div className="bg-gray-50 text-gray-800">
 
             <header className="bg-white border-b">
-                <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+                <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-center">
                     <div className="text-2xl font-bold text-blue-700">
                         JobPortal
                     </div>
-
-                    <nav className="hidden md:flex gap-6 text-sm font-medium text-gray-700">
-                        <NavLink to={"/jobs"} className="hover:text-blue-700">Jobs</NavLink>
-                        <a href="#" className="hover:text-blue-700">Companies</a>
-                        <a href="#" className="hover:text-blue-700">Services</a>
-                        <NavLink to={"/login"} className="hover:text-blue-700">Login</NavLink>
-                    </nav>
                 </div>
             </header>
 
@@ -99,7 +120,7 @@ export default function RegisterPage() {
                             {isPending ? "Registering...": "Register Now"}
                         </button>
 
-                        <p className='text-center text-sm text-gray-600'>{message}</p>
+                        <p className='text-center text-sm text-gray-600'>{result.message}</p>
 
                         <p className="text-xs text-gray-500 text-center">
                             By registering, you agree to our
